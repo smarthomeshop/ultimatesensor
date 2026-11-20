@@ -8,7 +8,7 @@
       "chipFamily": "ESP32-S3",
       "ota": {
         "path": "ultimatesensor-v2-wifi-complete-ld2460/ultimatesensor-v2-esp32s3.ota.bin",
-        "md5": "fcb5238b5fea4d1de2922605df4eb3a3"
+        "md5": "79b283b5ce73726e2d25ab83185c7457"
       },
       "parts": [
         {

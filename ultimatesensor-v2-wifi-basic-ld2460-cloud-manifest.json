@@ -8,7 +8,7 @@
       "chipFamily": "ESP32-S3",
       "ota": {
         "path": "ultimatesensor-v2-wifi-basic-ld2460-cloud/ultimatesensor-v2-esp32s3.ota.bin",
-        "md5": "d5ac6ed9e3da12c153384672fbd56ac5"
+        "md5": "9b30a9db96b3694aea8d811fc4c1cf22"
       },
       "parts": [
         {
