@@ -8,7 +8,18 @@ substitutions:
   wake_word_2: hey_jarvis
   wake_word_3: hey_mycroft
   micro_wake_word_gain_factor: "12"
+  # Probability cutoff per wake word for each "Wake Word Sensitivity" option.
+  # A lower cutoff triggers more easily and gives more false activations.
+  # wake_word_probability_cutoff is the "Moderately sensitive" default.
   wake_word_probability_cutoff: "0.80"
+  wake_word_cutoff_slightly: "0.97"
+  wake_word_cutoff_very: "0.65"
+  wake_word_2_cutoff_slightly: "0.97"
+  wake_word_2_cutoff_moderately: "0.92"
+  wake_word_2_cutoff_very: "0.83"
+  wake_word_3_cutoff_slightly: "0.99"
+  wake_word_3_cutoff_moderately: "0.95"
+  wake_word_3_cutoff_very: "0.93"
   wake_word_sliding_window_size: "3"
   wake_word_restore_mode: RESTORE_DEFAULT_ON
   voice_assist_idle_phase_id: "1"
@@ -21,6 +32,10 @@ substitutions:
 
 esphome:
   on_boot:
+    # Runs after the sensitivity select has restored its saved option.
+    - priority: -100
+      then:
+        - script.execute: apply_wake_word_sensitivity
     - priority: 300
       then:
         - if:
@@ -44,11 +59,15 @@ micro_wake_word:
     gain_factor: ${micro_wake_word_gain_factor}
   models:
     - model: ${wake_word}
+      id: wake_word_model_1
       probability_cutoff: ${wake_word_probability_cutoff}
       sliding_window_size: ${wake_word_sliding_window_size}
-    # Additional wake words use the cutoff from their model manifest.
     - model: ${wake_word_2}
+      id: wake_word_model_2
+      probability_cutoff: ${wake_word_2_cutoff_moderately}
     - model: ${wake_word_3}
+      id: wake_word_model_3
+      probability_cutoff: ${wake_word_3_cutoff_moderately}
   on_wake_word_detected:
     - logger.log: "Wake word detected"
     - micro_wake_word.stop:
@@ -199,6 +218,27 @@ script:
                 volume: ${speaker_volume}
             - script.execute: start_wake_word
 
+  # Cutoffs are stored as a quantized uint8 (probability * 255).
+  - id: apply_wake_word_sensitivity
+    then:
+      - lambda: |-
+          const StringRef sensitivity = id(wake_word_sensitivity).current_option();
+          float cutoff_1 = ${wake_word_probability_cutoff};
+          float cutoff_2 = ${wake_word_2_cutoff_moderately};
+          float cutoff_3 = ${wake_word_3_cutoff_moderately};
+          if (sensitivity == "Slightly sensitive") {
+            cutoff_1 = ${wake_word_cutoff_slightly};
+            cutoff_2 = ${wake_word_2_cutoff_slightly};
+            cutoff_3 = ${wake_word_3_cutoff_slightly};
+          } else if (sensitivity == "Very sensitive") {
+            cutoff_1 = ${wake_word_cutoff_very};
+            cutoff_2 = ${wake_word_2_cutoff_very};
+            cutoff_3 = ${wake_word_3_cutoff_very};
+          }
+          id(wake_word_model_1).set_probability_cutoff((uint8_t) (cutoff_1 * 255));
+          id(wake_word_model_2).set_probability_cutoff((uint8_t) (cutoff_2 * 255));
+          id(wake_word_model_3).set_probability_cutoff((uint8_t) (cutoff_3 * 255));
+
   - id: start_wake_word
     mode: restart
     then:
@@ -280,6 +320,22 @@ switch:
           }
       - voice_assistant.stop:
       - script.execute: stop_wake_word
+
+select:
+  - platform: template
+    id: wake_word_sensitivity
+    name: "Wake Word Sensitivity"
+    icon: mdi:account-voice
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_option: Moderately sensitive
+    options:
+      - Slightly sensitive
+      - Moderately sensitive
+      - Very sensitive
+    on_value:
+      - script.execute: apply_wake_word_sensitivity
 
 button:
   - platform: template

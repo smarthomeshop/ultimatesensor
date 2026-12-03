@@ -100,6 +100,10 @@ ESPHome Ethernet and WiFi are kept as separate firmware variants. The WiFi varia
   `Hey Mycroft`. One wake word is active at a time; choose it with the wake
   word setting of the device in Home Assistant. Cloud firmware keeps
   `Okay Nabu` only.
+- `Wake Word Sensitivity` on Home Assistant firmware sets how easily the
+  wake word triggers: `Slightly sensitive`, `Moderately sensitive` (default,
+  the previous fixed behaviour) or `Very sensitive`. Higher sensitivity also
+  means more false activations.
 - Standard firmware sends voice requests to Home Assistant. Cloud firmware uses
   SmartHomeShop Cloud Voice and does not require Home Assistant. Claim the
   device in the SmartHomeShop App and enable Cloud Voice before first use.
