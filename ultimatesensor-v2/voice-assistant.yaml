@@ -2,8 +2,9 @@
 # Uses the microphone, speaker media player, and RGB LED from base.yaml.
 
 substitutions:
-  # The first model is active after a fresh install. The assistant settings of
-  # the device in Home Assistant select which one of the models is active.
+  # The first model is active after a fresh install. The "Wake word" and
+  # "Wake word 2" settings of the device in Home Assistant select which models
+  # are active; each one starts its own assistant.
   wake_word: okay_nabu
   wake_word_2: hey_jarvis
   wake_word_3: hey_mycroft

@@ -8,8 +8,9 @@ This changelog starts on 2026-05-06. Earlier firmware versions existed before th
 
 - Add customer-facing firmware notes here before merging a PR.
 - UltimateSensor V2 Home Assistant firmware now includes the `Hey Jarvis` and
-  `Hey Mycroft` wake words next to `Okay Nabu`. Pick the active wake word in
-  the device settings in Home Assistant. Cloud Voice firmware is unchanged.
+  `Hey Mycroft` wake words next to `Okay Nabu`. Pick up to two active wake
+  words, each with its own assistant, in the device settings in Home
+  Assistant. Cloud Voice firmware is unchanged.
 
 ## [UltimateSensor V1 2.10] - 2026-10-31
 
