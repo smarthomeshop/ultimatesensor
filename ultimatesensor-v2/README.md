@@ -102,9 +102,8 @@ ESPHome Ethernet and WiFi are kept as separate firmware variants. The WiFi varia
   `Assistant 2` settings of the device in Home Assistant. Cloud firmware
   keeps `Okay Nabu` only.
 - `Wake Word Sensitivity` on Home Assistant firmware sets how easily the
-  wake word triggers: `Slightly sensitive`, `Moderately sensitive` (default,
-  the previous fixed behaviour) or `Very sensitive`. Higher sensitivity also
-  means more false activations.
+  wake word triggers: `Slightly sensitive`, `Moderately sensitive` (default)
+  or `Very sensitive`. Higher sensitivity also means more false activations.
 - Standard firmware sends voice requests to Home Assistant. Cloud firmware uses
   SmartHomeShop Cloud Voice and does not require Home Assistant. Claim the
   device in the SmartHomeShop App and enable Cloud Voice before first use.

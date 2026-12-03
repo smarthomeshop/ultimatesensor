@@ -12,8 +12,11 @@ This changelog starts on 2026-05-06. Earlier firmware versions existed before th
   words, each with its own assistant, in the device settings in Home
   Assistant. Cloud Voice firmware is unchanged.
 - UltimateSensor V2 Home Assistant firmware adds a `Wake Word Sensitivity`
-  setting with three levels. The default, `Moderately sensitive`, keeps the
-  `Okay Nabu` behaviour of earlier firmware.
+  setting with three levels. The default is `Moderately sensitive`.
+- UltimateSensor V2 now uses the newer `Okay Nabu` wake word model that Home
+  Assistant Voice Preview Edition ships, on both Home Assistant and Cloud
+  Voice firmware. Wake word pickup may feel different after updating; on Home
+  Assistant firmware it can be tuned with `Wake Word Sensitivity`.
 
 ## [UltimateSensor V1 2.10] - 2026-10-31
 

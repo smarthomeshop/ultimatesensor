@@ -5,23 +5,23 @@ substitutions:
   # The first model is active after a fresh install. The "Wake word" and
   # "Wake word 2" settings of the device in Home Assistant select which models
   # are active; each one starts its own assistant.
-  wake_word: okay_nabu
+  wake_word: https://github.com/kahrendt/microWakeWord/releases/download/okay_nabu_20241226.3/okay_nabu.json
   wake_word_2: hey_jarvis
   wake_word_3: hey_mycroft
   micro_wake_word_gain_factor: "12"
   # Probability cutoff per wake word for each "Wake Word Sensitivity" option.
   # A lower cutoff triggers more easily and gives more false activations.
   # wake_word_probability_cutoff is the "Moderately sensitive" default.
-  wake_word_probability_cutoff: "0.80"
-  wake_word_cutoff_slightly: "0.97"
-  wake_word_cutoff_very: "0.65"
+  wake_word_probability_cutoff: "0.69"
+  wake_word_cutoff_slightly: "0.85"
+  wake_word_cutoff_very: "0.56"
   wake_word_2_cutoff_slightly: "0.97"
   wake_word_2_cutoff_moderately: "0.92"
   wake_word_2_cutoff_very: "0.83"
   wake_word_3_cutoff_slightly: "0.99"
   wake_word_3_cutoff_moderately: "0.95"
   wake_word_3_cutoff_very: "0.93"
-  wake_word_sliding_window_size: "3"
+  wake_word_sliding_window_size: "5"
   wake_word_restore_mode: RESTORE_DEFAULT_ON
   voice_assist_idle_phase_id: "1"
   voice_assist_listening_phase_id: "2"

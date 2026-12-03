@@ -3,11 +3,11 @@
 # to the configured SmartHomeShop API. Home Assistant is not required.
 
 substitutions:
-  wake_word: okay_nabu
+  wake_word: https://github.com/kahrendt/microWakeWord/releases/download/okay_nabu_20241226.3/okay_nabu.json
   cloud_voice_component_source: ../components
   micro_wake_word_gain_factor: "12"
-  wake_word_probability_cutoff: "0.80"
-  wake_word_sliding_window_size: "3"
+  wake_word_probability_cutoff: "0.69"
+  wake_word_sliding_window_size: "5"
   wake_word_restore_mode: RESTORE_DEFAULT_ON
   voice_assist_idle_phase_id: "1"
   voice_assist_listening_phase_id: "2"
