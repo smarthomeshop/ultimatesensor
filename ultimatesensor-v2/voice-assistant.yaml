@@ -2,7 +2,11 @@
 # Uses the microphone, speaker media player, and RGB LED from base.yaml.
 
 substitutions:
+  # The first model is active after a fresh install. The assistant settings of
+  # the device in Home Assistant select which one of the models is active.
   wake_word: okay_nabu
+  wake_word_2: hey_jarvis
+  wake_word_3: hey_mycroft
   micro_wake_word_gain_factor: "12"
   wake_word_probability_cutoff: "0.80"
   wake_word_sliding_window_size: "3"
@@ -42,6 +46,9 @@ micro_wake_word:
     - model: ${wake_word}
       probability_cutoff: ${wake_word_probability_cutoff}
       sliding_window_size: ${wake_word_sliding_window_size}
+    # Additional wake words use the cutoff from their model manifest.
+    - model: ${wake_word_2}
+    - model: ${wake_word_3}
   on_wake_word_detected:
     - logger.log: "Wake word detected"
     - micro_wake_word.stop:

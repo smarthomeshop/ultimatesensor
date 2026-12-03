@@ -96,6 +96,10 @@ ESPHome Ethernet and WiFi are kept as separate firmware variants. The WiFi varia
 - Voice assistant support is part of every UltimateSensor V2 variant.
 - The local wake phrase is `Okay Nabu` and can be toggled with
   `Enable Voice Assistant`.
+- Standard (Home Assistant) firmware also includes `Hey Jarvis` and
+  `Hey Mycroft`. One wake word is active at a time; choose it with the wake
+  word setting of the device in Home Assistant. Cloud firmware keeps
+  `Okay Nabu` only.
 - Standard firmware sends voice requests to Home Assistant. Cloud firmware uses
   SmartHomeShop Cloud Voice and does not require Home Assistant. Claim the
   device in the SmartHomeShop App and enable Cloud Voice before first use.
