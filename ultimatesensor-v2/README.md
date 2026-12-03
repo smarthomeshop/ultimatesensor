@@ -97,9 +97,10 @@ ESPHome Ethernet and WiFi are kept as separate firmware variants. The WiFi varia
 - The local wake phrase is `Okay Nabu` and can be toggled with
   `Enable Voice Assistant`.
 - Standard (Home Assistant) firmware also includes `Hey Jarvis` and
-  `Hey Mycroft`. One wake word is active at a time; choose it with the wake
-  word setting of the device in Home Assistant. Cloud firmware keeps
-  `Okay Nabu` only.
+  `Hey Mycroft`. Up to two wake words can be active at once, each linked to
+  its own assistant, with the `Wake word` / `Assistant` and `Wake word 2` /
+  `Assistant 2` settings of the device in Home Assistant. Cloud firmware
+  keeps `Okay Nabu` only.
 - `Wake Word Sensitivity` on Home Assistant firmware sets how easily the
   wake word triggers: `Slightly sensitive`, `Moderately sensitive` (default,
   the previous fixed behaviour) or `Very sensitive`. Higher sensitivity also
