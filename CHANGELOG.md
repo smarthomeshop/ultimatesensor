@@ -8,11 +8,13 @@ This changelog starts on 2026-05-06. Earlier firmware versions existed before th
 
 - Add customer-facing firmware notes here before merging a PR.
 
-### UltimateSensor V2
+## [UltimateSensor V2 1.24] - 2026-12-05
+
 
 - Added `Hey Jarvis` and `Hey Mycroft` as optional wake words for Home Assistant.
   Select up to two active wake words in the device settings and assign each an
   assistant. `Okay Nabu` remains the default on fresh installations.
+
 
 ## [UltimateSensor V1 2.10] - 2026-10-31
 
