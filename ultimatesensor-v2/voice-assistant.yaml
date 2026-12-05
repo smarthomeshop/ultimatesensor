@@ -60,7 +60,9 @@ micro_wake_word:
     gain_factor: ${micro_wake_word_gain_factor}
   models:
     - model: ${wake_word}
-      id: wake_word_model_1
+      # ESPHome's auto-generated ID from earlier firmware. The model's saved
+      # enabled state is stored under this ID, so it must not change.
+      id: micro_wake_word_wakewordmodel_id
       probability_cutoff: ${wake_word_probability_cutoff}
       sliding_window_size: ${wake_word_sliding_window_size}
     - model: ${wake_word_2}
@@ -236,7 +238,7 @@ script:
             cutoff_2 = ${wake_word_2_cutoff_very};
             cutoff_3 = ${wake_word_3_cutoff_very};
           }
-          id(wake_word_model_1).set_probability_cutoff((uint8_t) (cutoff_1 * 255));
+          id(micro_wake_word_wakewordmodel_id).set_probability_cutoff((uint8_t) (cutoff_1 * 255));
           id(wake_word_model_2).set_probability_cutoff((uint8_t) (cutoff_2 * 255));
           id(wake_word_model_3).set_probability_cutoff((uint8_t) (cutoff_3 * 255));
 
