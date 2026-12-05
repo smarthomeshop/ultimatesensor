@@ -40,8 +40,15 @@ micro_wake_word:
     gain_factor: ${micro_wake_word_gain_factor}
   models:
     - model: ${wake_word}
+      # Preserve the enabled state stored by earlier firmware under this ID.
+      id: micro_wake_word_wakewordmodel_id
       probability_cutoff: ${wake_word_probability_cutoff}
       sliding_window_size: ${wake_word_sliding_window_size}
+    # ESPHome enables only the first model on a fresh install.
+    - model: hey_jarvis
+      id: wake_word_model_2
+    - model: hey_mycroft
+      id: wake_word_model_3
   on_wake_word_detected:
     - logger.log: "Wake word detected"
     - micro_wake_word.stop:
