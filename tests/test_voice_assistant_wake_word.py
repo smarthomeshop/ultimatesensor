@@ -229,27 +229,5 @@ class WakeWordRecoveryTest(unittest.TestCase):
         self.assertTrue(clock.wake_running)
 
 
-class WakeWordSensitivityTest(unittest.TestCase):
-    CUTOFFS = (
-        ("wake_word_cutoff_slightly", "wake_word_probability_cutoff", "wake_word_cutoff_very"),
-        ("wake_word_2_cutoff_slightly", "wake_word_2_cutoff_moderately", "wake_word_2_cutoff_very"),
-        ("wake_word_3_cutoff_slightly", "wake_word_3_cutoff_moderately", "wake_word_3_cutoff_very"),
-    )
-
-    def test_higher_sensitivity_lowers_every_cutoff(self):
-        substitutions = CONFIG["substitutions"]
-        for names in self.CUTOFFS:
-            slightly, moderately, very = (float(substitutions[name]) for name in names)
-            self.assertTrue(1 > slightly > moderately > very > 0, names)
-
-    def test_default_option_keeps_compiled_cutoffs(self):
-        select = next(item for item in CONFIG["select"] if item["id"] == "wake_word_sensitivity")
-        self.assertEqual(select["initial_option"], "Moderately sensitive")
-        self.assertIn(select["initial_option"], select["options"])
-        models = CONFIG["micro_wake_word"]["models"]
-        for model, (_, moderately, _) in zip(models, self.CUTOFFS, strict=True):
-            self.assertEqual(model["probability_cutoff"], "${%s}" % moderately)
-
-
 if __name__ == "__main__":
     unittest.main()

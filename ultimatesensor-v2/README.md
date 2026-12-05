@@ -94,16 +94,11 @@ ESPHome Ethernet and WiFi are kept as separate firmware variants. The WiFi varia
 - Basic variants omit `complete.yaml`.
 - Complete variants include `complete.yaml`, which adds the SPS30 at I2C address `0x69`.
 - Voice assistant support is part of every UltimateSensor V2 variant.
-- The local wake phrase is `Okay Nabu` and can be toggled with
-  `Enable Voice Assistant`.
-- Standard (Home Assistant) firmware also includes `Hey Jarvis` and
-  `Hey Mycroft`. Up to two wake words can be active at once, each linked to
-  its own assistant, with the `Wake word` / `Assistant` and `Wake word 2` /
-  `Assistant 2` settings of the device in Home Assistant. Cloud firmware
-  keeps `Okay Nabu` only.
-- `Wake Word Sensitivity` on Home Assistant firmware sets how easily the
-  wake word triggers: `Slightly sensitive`, `Moderately sensitive` (default)
-  or `Very sensitive`. Higher sensitivity also means more false activations.
+- `Okay Nabu` is the default wake word on fresh installations.
+- In Home Assistant firmware, use `Use Wake Word` to toggle wake-word detection.
+  `Hey Jarvis` and `Hey Mycroft` are optional.
+  Select up to two active wake words with `Wake word` and `Wake word 2`, and
+  assign each to an assistant with `Assistant` and `Assistant 2`.
 - Standard firmware sends voice requests to Home Assistant. Cloud firmware uses
   SmartHomeShop Cloud Voice and does not require Home Assistant. Claim the
   device in the SmartHomeShop App and enable Cloud Voice before first use.

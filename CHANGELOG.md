@@ -10,17 +10,9 @@ This changelog starts on 2026-05-06. Earlier firmware versions existed before th
 
 ### UltimateSensor V2
 
-- Home Assistant firmware now includes the `Hey Jarvis` and `Hey Mycroft` wake
-  words next to `Okay Nabu`. Pick up to two active wake words, each with its
-  own assistant, in the device settings in Home Assistant. Cloud Voice
-  firmware keeps `Okay Nabu` only.
-- Home Assistant firmware adds a `Wake Word Sensitivity` setting with three
-  levels. The default is `Moderately sensitive`. This setting is not available
-  on Cloud Voice firmware.
-- Now uses the newer `Okay Nabu` wake word model that Home Assistant Voice
-  Preview Edition ships, on both Home Assistant and Cloud Voice firmware. Wake
-  word pickup may feel different after updating; on Home Assistant firmware it
-  can be tuned with `Wake Word Sensitivity`.
+- Added `Hey Jarvis` and `Hey Mycroft` as optional wake words for Home Assistant.
+  Select up to two active wake words in the device settings and assign each an
+  assistant. `Okay Nabu` remains the default on fresh installations.
 
 ## [UltimateSensor V1 2.10] - 2026-10-31
 
