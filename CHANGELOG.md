@@ -7,6 +7,12 @@ This changelog starts on 2026-05-06. Earlier firmware versions existed before th
 ## [Unreleased]
 
 - Add customer-facing firmware notes here before merging a PR.
+- Added three CO2 settings in Home Assistant: `CO2 Automatic Self-Calibration`
+  (on by default, as before), `CO2 ASC Target` (400 ppm by default) and
+  `CO2 Calibration Reference`, the value `CO2 Manual Calibration` now calibrates
+  to (420 on V2, 419 on V1 ppm by default, as before). The settings survive firmware updates;
+  changing the first two restarts the sensor to apply them. Requires ESPHome 2026.12.0 or newer.
+- The `PM Sensor` and `SPS30 Quiet Hours` switches now take effect as soon as they are switched.
 
 ## [UltimateSensor V2 1.24] - 2026-12-05
 
