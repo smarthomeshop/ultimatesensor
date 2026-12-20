@@ -8,7 +8,7 @@
       "chipFamily": "ESP32-S3",
       "ota": {
         "path": "ultimatesensor-v2-ethernet-basic-ld2460-cloud/ultimatesensor-v2-esp32s3.ota.bin",
-        "md5": "46c896ac1af99392d088348ff3794a7c"
+        "md5": "3576a2b51d77033d6b31628261507cb5"
       },
       "parts": [
         {

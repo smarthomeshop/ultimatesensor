@@ -8,7 +8,7 @@
       "chipFamily": "ESP32-S3",
       "ota": {
         "path": "ultimatesensor-v2-wifi-complete/ultimatesensor-v2-esp32s3.ota.bin",
-        "md5": "68dd0bd6c55993958f01381dd4c37860"
+        "md5": "3d74dc5b51763eae8e119ce07e05667e"
       },
       "parts": [
         {
