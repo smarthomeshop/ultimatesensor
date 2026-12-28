@@ -131,6 +131,19 @@ cloud_voice:
                     media_file: voice_not_configured_file
                     announcement: true
   on_idle:
+    # Voice settings can also trigger idle. Only clean up a voice indication,
+    # using the previous phase before updating it to idle or muted.
+    - if:
+        condition:
+          lambda: |-
+            const int phase = id(voice_assistant_phase);
+            return !id(boot_animation_active)
+              && (phase == ${voice_assist_listening_phase_id}
+                  || phase == ${voice_assist_thinking_phase_id}
+                  || phase == ${voice_assist_replying_phase_id}
+                  || phase == ${voice_assist_error_phase_id});
+        then:
+          - light.turn_off: rgb_front_led
     - if:
         condition:
           lambda: |-
@@ -140,11 +153,6 @@ cloud_voice:
           - lambda: id(voice_assistant_phase) = ${voice_assist_idle_phase_id};
         else:
           - lambda: id(voice_assistant_phase) = ${voice_assist_muted_phase_id};
-    - if:
-        condition:
-          lambda: return !id(boot_animation_active);
-        then:
-          - light.turn_off: rgb_front_led
 
 switch:
   - platform: template

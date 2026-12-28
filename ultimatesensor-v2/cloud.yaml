@@ -813,6 +813,23 @@ script:
                       return false;
                     }
 
+                    // Compare the validated values before applying them. A new version
+                    // can cover audio or quiet hours alone, including after reconnect.
+                    const bool led_enabled_changed =
+                      id(cloud_led_enabled) != configuration["led_enabled"].as<bool>();
+                    const bool light_changed = led_enabled_changed
+                      || id(cloud_motion_light_enabled) != configuration["motion_light_enabled"].as<bool>()
+                      || id(cloud_motion_light_brightness) != motion_brightness
+                      || id(cloud_night_light_enabled) != configuration["night_light_enabled"].as<bool>()
+                      || id(cloud_night_light_brightness) != night_brightness
+                      || id(cloud_night_light_start_hour) != night_start
+                      || id(cloud_night_light_end_hour) != night_end;
+                    const bool co2_changed = led_enabled_changed
+                      || id(cloud_co2_alert_enabled) != configuration["co2_alert_enabled"].as<bool>()
+                      || id(cloud_co2_warning_ppm) != co2_warning
+                      || id(cloud_co2_critical_ppm) != co2_critical
+                      || id(cloud_co2_alert_cooldown_minutes) != co2_cooldown;
+
                     id(cloud_led_enabled) = configuration["led_enabled"].as<bool>();
                     id(cloud_speaker_volume) = speaker_volume;
                     id(cloud_speaker_test_pending) =
@@ -842,9 +859,13 @@ script:
                     id(cloud_led_configuration_version) = version;
                     id(cloud_configuration_ack_applied) = true;
                     id(cloud_configuration_ack_error) = "";
-                    id(cloud_led_runtime_state) = -1;
-                    id(cloud_last_co2_alert_ms) = 0;
-                    id(cloud_last_co2_alert_severity) = 0;
+                    if (light_changed) {
+                      id(cloud_led_runtime_state) = -1;
+                    }
+                    if (co2_changed) {
+                      id(cloud_last_co2_alert_ms) = 0;
+                      id(cloud_last_co2_alert_severity) = 0;
+                    }
 
                     return true;
                   });
