@@ -2,7 +2,7 @@
   "chipFamily": "ESP32-S3",
   "ota": {
     "path": "ultimatesensor-v2-esp32s3.ota.bin",
-    "md5": "2d42940a51fdf3f9c432bbcfd5d1ed71"
+    "md5": "fb7bbfa4ee1094be2b47e58995b88747"
   },
   "parts": [
     {
