@@ -1,6 +1,6 @@
 {
   "name": "UltimateSensor WiFi Basic Cloud",
-  "version": "2.10",
+  "version": "2.11",
   "home_assistant_domain": "esphome",
   "new_install_prompt_erase": false,
   "builds": [
@@ -8,7 +8,7 @@
       "chipFamily": "ESP32",
       "ota": {
         "path": "ultimatesensor-wifi-basic-cloud/ultimatesensor-esp32.ota.bin",
-        "md5": "b5c32a4247f3ed2d88d65e863ff8aa48"
+        "md5": "b57b14cad0b5e7c76f4c1fc14652b734"
       },
       "parts": [
         {

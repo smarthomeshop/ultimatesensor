@@ -1,6 +1,6 @@
 {
   "name": "UltimateSensor Ethernet Basic",
-  "version": "2.10",
+  "version": "2.11",
   "home_assistant_domain": "esphome",
   "new_install_prompt_erase": false,
   "builds": [
@@ -8,7 +8,7 @@
       "chipFamily": "ESP32",
       "ota": {
         "path": "ultimatesensor-ethernet-basic/ultimatesensor-esp32.ota.bin",
-        "md5": "a6809cf98399c67180a6aad1f3107d05"
+        "md5": "3c799e77da1ecb94ad18591d447e0f74"
       },
       "parts": [
         {
