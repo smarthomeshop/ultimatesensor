@@ -2,7 +2,8 @@
 # Shared ESP32-S3 hardware, sensors, radar, PIR, and audio stack for all V2 variants.
 
 substitutions:
-  ultimatesensor_software_version: "1.25"
+  ultimatesensor_software_version: "1.26"
+  co2_calibration_default_ppm: "420"
   log_level: "INFO"
   # Self-heating compensation, subtracted inside the SCD41 itself (the sensor
   # also re-compensates humidity for this internally). Per-device fine-tuning
@@ -20,6 +21,9 @@ substitutions:
   voice_not_configured_file: "https://raw.githubusercontent.com/smarthomeshop/ultimatesensor/main/ultimatesensor-v2/audio/voice-not-configured.wav"
   voice_limit_reached_file: "https://raw.githubusercontent.com/smarthomeshop/ultimatesensor/main/ultimatesensor-v2/audio/voice-limit-reached.wav"
   http_request_verify_ssl: "false"
+
+packages:
+  calibration: !include ../common/ultimate-co2.yaml
 
 esphome:
   name: ${device_name}
@@ -317,7 +321,7 @@ sensor:
       name: "Microphone Peak"
     measurement_duration: 200ms
 
-  - platform: scd4x
+  - platform: mini_scd41
     id: scd41
     co2:
       id: scd41_co2
@@ -344,7 +348,6 @@ sensor:
       filters:
         - lambda: return x + id(scd41_humidity_correction).state;
     measurement_mode: low_power_periodic
-    automatic_self_calibration: true
     update_interval: 30s
     temperature_offset: ${scd41_temperature_offset}
 
@@ -572,9 +575,7 @@ button:
     disabled_by_default: true
     on_press:
       then:
-        - scd4x.perform_forced_calibration:
-            id: scd41
-            value: 420
+        - lambda: id(scd41).request_calibration();
 
   - platform: ld2412
     ld2412_id: ld2412_radar

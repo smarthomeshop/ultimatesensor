@@ -97,14 +97,22 @@ esphome:
         - delay: 3s
         - if:
             condition:
-              lambda: return !id(scd41).is_failed();
+              # A missing SCD41 requests recovery without marking the component failed.
+              # Require a mode readback and no failed start. Older chips can lack
+              # target readback. This is a startup test, not a 30 s sample test.
+              lambda: |-
+                const auto &status = id(co2_asc_status).state;
+                return !id(scd41).is_failed() && !id(scd41).status_has_warning()
+                    && id(co2_asc_status).has_state()
+                    && (status == "On, target confirmed" || status == "On, target unreadable"
+                        || status == "Off confirmed");
             then:
               - lambda: |-
-                  ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"scd41\",\"status\":\"pass\",\"detail\":\"Sensor communication initialized\"}");
+                  ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"scd41\",\"status\":\"pass\",\"detail\":\"SCD41 mode read back, measurement start acknowledged\"}");
             else:
               - lambda: |-
                   id(shs_test_failed) = true;
-                  ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"scd41\",\"status\":\"fail\",\"detail\":\"Sensor initialization failed\"}");
+                  ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"scd41\",\"status\":\"fail\",\"detail\":\"SCD41 startup or mode readback unconfirmed\"}");
         - component.update: illuminance
         - wait_until:
             condition:

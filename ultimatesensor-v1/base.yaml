@@ -4,9 +4,12 @@
 substitutions:
   # Bumped by the release workflow. Defined here (not per variant) so every V1
   # firmware reports the same version, matching how V2 is set up.
-  ultimatesensor_software_version: "2.10"
+  ultimatesensor_software_version: "2.11"
+  co2_calibration_default_ppm: "419"
 
-# Esphome start
+packages:
+  calibration: !include ../common/ultimate-co2.yaml
+
 esphome:
   name: ${device_name}
   friendly_name: ${friendly_name}
@@ -125,7 +128,7 @@ sensor:
     update_interval: 60s
 
   # SCD41
-  - platform: scd4x
+  - platform: mini_scd41
     id: scd41
     co2:
       name: "SCD41 CO2"
@@ -137,6 +140,9 @@ sensor:
       name: "SCD41 Humidity"
       id: scd41_humidity
     measurement_mode: low_power_periodic
+    # Raw 1499 distinguishes this volatile offset from the nominal 4 °C
+    # reset value (1497 or 1498) during the pre-calibration readback.
+    temperature_offset: 4.004°C
     update_interval: 30s
 
   # BH1750
@@ -182,13 +188,12 @@ button:
   - platform: restart
     name: "Restart UltimateSensor"
   - platform: template
+    id: co2_calibration_button
     name: "CO2 manual calibration"
     entity_category: "config"
     on_press:
       then:
-        - scd4x.perform_forced_calibration:
-            value: 419
-            id: scd41
+        - lambda: id(scd41).request_calibration();
 switch:
   - platform: template
     name: "LCD Display"

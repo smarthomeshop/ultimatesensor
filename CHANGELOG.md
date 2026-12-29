@@ -8,6 +8,22 @@ This changelog starts on 2026-05-06. Earlier firmware versions existed before th
 
 - Add customer-facing firmware notes here before merging a PR.
 
+## [UltimateSensor V2 1.26] - 2026-12-29
+
+- Set automatic self-calibration (ASC), its target and the manual calibration reference separately in Home Assistant. The sensor reports its ASC status and the result of a manual request. Settings survive a reboot.
+- Use the existing manual calibration button only at a known CO₂ concentration. The driver requires more than three minutes of stable readings and checks the sensor settings before sending the command. An uncertain result is reported without automatically repeating the command.
+- Keep existing measurement names, pressure compensation, the 30-second measurement interval and the 420 ppm default manual reference. V2 retains its 10.2 °C sensor offset and the manual button remains disabled by default.
+
+Use the V2 profile matching your device. If you have customized the ESPHome configuration, review the [SCD41 migration notes](https://github.com/smarthomeshop/ultimatesensor/blob/ultimatesensor-v2-1.26/components/mini_scd41/README.md) before updating.
+
+## [UltimateSensor V1 2.11] - 2026-12-29
+
+- Set automatic self-calibration (ASC), its target and the manual calibration reference separately in Home Assistant. The sensor reports its ASC status and the result of a manual request. Settings survive a reboot.
+- Use the existing manual calibration button only at a known CO₂ concentration. The driver requires more than three minutes of stable readings and checks the sensor settings before sending the command. An uncertain result is reported without automatically repeating the command.
+- Keep existing measurement names, pressure compensation, the 30-second measurement interval and the 419 ppm default manual reference. V1 sets a 4.004 °C sensor offset so it can distinguish a factory reset during the calibration check.
+
+Use the V1 profile matching your device. If you have customized the ESPHome configuration, review the [SCD41 migration notes](https://github.com/smarthomeshop/ultimatesensor/blob/ultimatesensor-v1-2.11/components/mini_scd41/README.md) before updating.
+
 ## [UltimateSensor V2 1.25] - 2026-12-28
 
 - Keep manually selected light settings during the six-hour cloud refresh when the lighting configuration has not changed.
