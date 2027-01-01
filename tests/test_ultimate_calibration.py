@@ -1,4 +1,4 @@
-"""UltimateSensor V1/V2 CO2 calibration, integration and factory regressions."""
+"""UltimateSensor V1/V2 CO2 calibration, integration and self-test regressions."""
 
 from pathlib import Path
 import re
@@ -29,7 +29,7 @@ def resolve(value, base):
 
 
 def inputs():
-    """Compile the factory predicate and the values from the two actual profiles."""
+    """Compile the shared diagnostic predicate and the values from the two actual profiles."""
     lines = []
     reference, = [n for n in load(CONTROLS)["number"] if n["id"] == "co2_calibration_reference"]
     for generation in (1, 2):
@@ -39,9 +39,12 @@ def inputs():
         lines.append(f"constexpr uint16_t V{generation}_REFERENCE = {ppm};")
         lines.append(f"constexpr float V{generation}_OFFSET = {offset}f;")
 
-    factory = load(ROOT / "ultimatesensor-v2/packages/factory_hardware_test.yaml")
-    group, = [a for a in factory["esphome"]["on_boot"] if a["priority"] == "575"]
-    start, probe = group["then"][:2]
+    diagnostics = load(ROOT / "common/selftest.yaml")
+    group, = [a for a in diagnostics["script"] if a["id"] == "shs_run_selftest"]
+    checks = group["then"]
+    index, = [i for i, a in enumerate(checks)
+              if "id(co2_asc_status)" in a.get("if", {}).get("condition", {}).get("lambda", "")]
+    start, probe = checks[index - 1:index + 1]
     assert start == {"delay": "3s"}
     predicate = probe["if"]["condition"]["lambda"]
     assert "id(shs_test_failed) = true;" in str(probe["if"]["else"])
@@ -142,7 +145,7 @@ class UltimateCalibrationTests(unittest.TestCase):
             for path in folder.glob("ultimatesensor-*.yaml"):
                 package = load(path)["packages"]
                 if path.stem.endswith("-factory-hardware-test"):
-                    self.assertEqual(package["factory_hardware_test"], "packages/factory_hardware_test.yaml")
+                    self.assertEqual(package, {"product": path.name.replace("-factory-hardware-test", "")})
                     factory.add(package["product"])
                     continue
                 customer.add(path.name)

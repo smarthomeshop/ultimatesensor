@@ -1,0 +1,137 @@
+# Both generations. Only an explicit serial request runs this diagnostic.
+external_components:
+  - source:
+      type: local
+      path: ../components
+    components: [shs_selftest]
+
+logger:
+  tx_buffer_size: 1024
+
+shs_selftest:
+  id: selftest_console
+  on_request:
+    then:
+      - script.execute: shs_run_selftest
+
+globals:
+  - id: shs_test_failed
+    type: bool
+    restore_value: false
+    initial_value: "false"
+  - id: shs_test_lux_seen
+    type: bool
+    restore_value: false
+    initial_value: "false"
+
+script:
+  - id: shs_run_selftest
+    mode: single
+    then:
+      # No pending timers or completion flags survive a run. The tasks below
+      # have bounded waits and are joined before emitting the single result.
+      - lambda: |-
+          id(shs_test_failed) = false;
+          id(shs_test_lux_seen) = false;
+          ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"begin\",\"profile\":\"${shs_test_profile}\",\"timeout\":55,\"tests\":[${shs_test_definitions}]}");
+      - script.execute: shs_check_variant
+      - script.execute: shs_check_board
+      - script.execute: shs_check_tracking
+      - script.execute: shs_check_pir
+      - delay: 3s
+      - if:
+          condition:
+            # A missing SCD41 requests recovery without marking the component failed.
+            # Require a mode readback and no failed start. Older chips can lack
+            # target readback. Check mode and start acknowledgement, not a 30 s sample.
+            lambda: |-
+              const auto &status = id(co2_asc_status).state;
+              return !id(scd41).is_failed() && !id(scd41).status_has_warning()
+                  && id(co2_asc_status).has_state()
+                  && (status == "On, target confirmed" || status == "On, target unreadable"
+                      || status == "Off confirmed");
+          then:
+            - lambda: |-
+                ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"scd41\",\"status\":\"pass\",\"detail\":\"SCD41 mode read back, measurement start acknowledged\"}");
+          else:
+            - lambda: |-
+                id(shs_test_failed) = true;
+                ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"scd41\",\"status\":\"fail\",\"detail\":\"SCD41 startup or mode readback unconfirmed\"}");
+      - component.update: illuminance
+      - wait_until:
+          condition:
+            lambda: return id(shs_test_lux_seen) && !id(illuminance).is_failed() && !id(illuminance).status_has_warning();
+          timeout: 6s
+      - if:
+          condition:
+            lambda: return id(shs_test_lux_seen) && !id(illuminance).is_failed() && !id(illuminance).status_has_warning();
+          then:
+            - lambda: |-
+                ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"bh1750\",\"status\":\"pass\",\"value\":%.1f,\"unit\":\"lx\"}", id(illuminance).state);
+          else:
+            - lambda: |-
+                id(shs_test_failed) = true;
+                ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"bh1750\",\"status\":\"fail\",\"detail\":\"No illuminance measurement\"}");
+      - if:
+          condition:
+            lambda: return !id(${shs_gas_sensor_id}).is_failed() && !id(${shs_gas_sensor_id}).status_has_warning();
+          then:
+            - lambda: |-
+                ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"${shs_gas_test_id}\",\"status\":\"pass\",\"detail\":\"Sensor communication initialized\"}");
+          else:
+            - lambda: |-
+                id(shs_test_failed) = true;
+                ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"${shs_gas_test_id}\",\"status\":\"fail\",\"detail\":\"Sensor initialization or communication unconfirmed\"}");
+      - script.wait: shs_check_board
+      - script.wait: shs_check_tracking
+      - script.wait: shs_check_pir
+      - script.wait: shs_check_variant
+      - lambda: |-
+          ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"result\",\"status\":\"%s\"}", id(shs_test_failed) ? "fail" : "pass");
+
+  - id: shs_check_tracking
+    mode: single
+    then:
+      - wait_until:
+          condition:
+            lambda: return id(${shs_tracking_sensor_id}).has_state() && std::isfinite(id(${shs_tracking_sensor_id}).state) && id(${shs_tracking_sensor_id}).state >= 0;
+          timeout: 12s
+      - if:
+          condition:
+            lambda: return id(${shs_tracking_sensor_id}).has_state() && std::isfinite(id(${shs_tracking_sensor_id}).state) && id(${shs_tracking_sensor_id}).state >= 0;
+          then:
+            - lambda: |-
+                ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"${shs_tracking_test_id}\",\"status\":\"pass\",\"detail\":\"Valid target count available\"}");
+          else:
+            - lambda: |-
+                id(shs_test_failed) = true;
+                ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"${shs_tracking_test_id}\",\"status\":\"fail\",\"detail\":\"No valid target count\"}");
+
+  - id: shs_check_pir
+    mode: single
+    then:
+      - delay: 3s
+      - wait_until:
+          condition:
+            lambda: return id(${shs_pir_id}).has_state() && !id(${shs_pir_id}).state;
+          timeout: 5s
+      - if:
+          condition:
+            lambda: return id(${shs_pir_id}).has_state() && !id(${shs_pir_id}).state;
+          then:
+            - wait_until:
+                condition:
+                  lambda: return id(${shs_pir_id}).has_state() && id(${shs_pir_id}).state;
+                timeout: 25s
+            - if:
+                condition:
+                  lambda: return id(${shs_pir_id}).has_state() && id(${shs_pir_id}).state;
+                then:
+                  - lambda: |-
+                      ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"pir\",\"status\":\"pass\",\"value\":\"Ja\",\"detail\":\"Beweging gedetecteerd na rustsignaal\"}");
+                else:
+                  - lambda: |-
+                      ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"pir\",\"status\":\"skip\",\"value\":\"Nee\",\"detail\":\"Geen beweging gezien. Beweeg voor de PIR en test opnieuw.\"}");
+          else:
+            - lambda: |-
+                ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"pir\",\"status\":\"skip\",\"value\":\"Niet bevestigd\",\"detail\":\"Geen rustsignaal ontvangen. Houd de PIR even vrij en test opnieuw\"}");

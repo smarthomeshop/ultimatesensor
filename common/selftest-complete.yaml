@@ -1,0 +1,69 @@
+substitutions:
+  shs_pm_label: ',{\"id\":\"sps30\",\"label\":\"SPS30 particulate sensor\"}'
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+    components: [sps30]
+
+globals:
+  - id: shs_test_pm_started
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  - id: shs_test_pm_result
+    type: int
+    restore_value: false
+    initial_value: '0'
+  - id: shs_test_pm_stage
+    type: int
+    restore_value: false
+    initial_value: '0'
+
+script:
+  - id: shs_check_variant
+    mode: single
+    then:
+      - lambda: |-
+          ESP_LOGI("shs_test", R"shs(SHS_TEST/1 {"type":"test","id":"firmware","status":"pass","detail":"UltimateSensor firmware running"})shs");
+          id(shs_test_pm_stage) = id(shs_test_pm_result) = 0;
+          id(sps30_sensor).quick_test_begin();
+          id(shs_test_pm_started) = millis();
+      - while:
+          condition:
+            lambda: return id(shs_test_pm_result) == 0 && millis() - id(shs_test_pm_started) < 44000U;
+          then:
+            - delay: 250ms
+            - lambda: |-
+                auto &pm = *id(sps30_sensor);
+                if (pm.is_failed() || pm.status_has_warning()) {
+                  id(shs_test_pm_result) = -2;
+                  return;
+                }
+                if (!id(pm_sensor_switch).state || id(sps30_quiet_hours_active) ||
+                    (id(sps30_quiet_hours_enabled).state && !id(sps30_operating_mode_initialized)) ||
+                    (id(sps30_operating_mode_initialized) && !pm.quick_test_measuring())) {
+                  id(shs_test_pm_result) = 2;
+                  return;
+                }
+                id(shs_test_pm_result) = pm.quick_test_step();
+                if (pm.quick_test_known() && id(shs_test_pm_stage) == 0) {
+                  id(shs_test_pm_stage) = 1;
+                  ESP_LOGI("shs_test", R"shs(SHS_TEST/1 {"type":"progress","id":"sps30","detail":"SPS30 detected. Waiting for fresh measurements"})shs");
+                }
+                if (pm.quick_test_samples() && id(shs_test_pm_stage) == 1) {
+                  id(shs_test_pm_stage) = 2;
+                  ESP_LOGI("shs_test", R"shs(SHS_TEST/1 {"type":"progress","id":"sps30","detail":"First PM2.5 sample %.1f ug/m3. Verifying sensor"})shs", pm.quick_test_pm25());
+                }
+      - lambda: |-
+          auto &pm = *id(sps30_sensor);
+          const int r = id(shs_test_pm_result);
+          if (r == 2) {
+            ESP_LOGI("shs_test", R"shs(SHS_TEST/1 {"type":"test","id":"sps30","status":"skip","detail":"PM disabled, quiet or idle. Retry when measuring"})shs");
+          } else if (r == 1 && pm.quick_test_measuring() && pm.quick_test_samples() >= 2 && !pm.is_failed() && !pm.status_has_warning()) {
+            ESP_LOGI("shs_test", R"shs(SHS_TEST/1 {"type":"test","id":"sps30","status":"pass","value":%.1f,"unit":"ug/m3","detail":"PM2.5 %.1f ug/m3 (test). %s"})shs", pm.quick_test_pm25(), pm.quick_test_pm25(), pm.quick_test_has_status() ? "Fan and laser status OK" : "Data OK. Status unavailable on this sensor");
+          } else {
+            id(shs_test_failed) = true;
+            ESP_LOGI("shs_test", R"shs(SHS_TEST/1 {"type":"test","id":"sps30","status":"fail","detail":"%s"})shs", r == -2 ? "SPS30 initialization or communication failed" : pm.quick_test_error());
+          }

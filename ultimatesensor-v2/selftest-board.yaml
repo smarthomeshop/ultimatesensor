@@ -1,0 +1,84 @@
+substitutions:
+  shs_gas_sensor_id: sgp41
+  shs_gas_test_id: "sgp41"
+  shs_pir_id: pir_motion
+  shs_test_definitions: '{\"id\":\"firmware\",\"label\":\"Firmware startup\"},{\"id\":\"ld2412\",\"label\":\"LD2412 presence radar\"},{\"id\":\"${shs_tracking_test_id}\",\"label\":\"${shs_tracking_label}\"},{\"id\":\"scd41\",\"label\":\"SCD41 CO2 sensor\"},{\"id\":\"bh1750\",\"label\":\"BH1750 light sensor\"},{\"id\":\"sgp41\",\"label\":\"SGP41 VOC/NOx sensor\"},{\"id\":\"microphone\",\"label\":\"Microphone input\"}${shs_pm_label},{\"id\":\"pir\",\"label\":\"PIR motion sensor\"},{\"id\":\"speaker\",\"label\":\"Speaker output\"},{\"id\":\"front_leds\",\"label\":\"Front LED animation\"}'
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+    components: [shs_acoustic]
+
+shs_acoustic:
+  id: shs_audio_probe
+  microphone: microphone_01
+  speaker: shs_tone_input
+
+script:
+  - id: shs_check_board
+    mode: single
+    then:
+      - wait_until:
+          condition:
+            lambda: |-
+              return id(ld2412_firmware_version).has_state() &&
+                     !id(ld2412_firmware_version).state.empty() &&
+                     std::string(id(ld2412_firmware_version).state.c_str()) != "unknown";
+          timeout: 12s
+      - if:
+          condition:
+            lambda: |-
+              return id(ld2412_firmware_version).has_state() &&
+                     !id(ld2412_firmware_version).state.empty() &&
+                     std::string(id(ld2412_firmware_version).state.c_str()) != "unknown";
+          then:
+            - lambda: |-
+                ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"ld2412\",\"status\":\"pass\",\"detail\":\"Radar firmware version available\"}");
+          else:
+            - lambda: |-
+                id(shs_test_failed) = true;
+                ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"ld2412\",\"status\":\"fail\",\"detail\":\"No firmware response from radar\"}");
+      # The ordinary boot chime is itself scheduled after 1 second.
+      # Never stop or restart it. Allow ringing and any pending wake-word
+      # event to settle before the 320 ms background measurement.
+      - delay: 1500ms
+      - wait_until:
+          condition:
+            lambda: return !id(boot_animation_active) && !id(play_boot_sound_and_animation).is_running();
+          timeout: 12s
+      - delay: 350ms
+      - lambda: id(shs_audio_probe).arm();
+      - wait_until:
+          condition:
+            lambda: |-
+              const int phase = id(voice_assistant_phase);
+              bool idle = (phase == ${voice_assist_idle_phase_id} || phase == ${voice_assist_not_ready_phase_id});
+              #ifdef USE_VOICE_ASSISTANT
+              idle = idle && voice_assistant::global_voice_assistant != nullptr
+                  && !voice_assistant::global_voice_assistant->is_running();
+              #endif
+              const bool allowed = idle && id(use_wake_word).state && !id(boot_animation_active)
+                  && !id(play_boot_sound_and_animation).is_running()
+                  && !id(media_player_01).is_muted() && id(media_player_01).volume > 0.001f
+                  && id(media_player_01).state == media_player::MEDIA_PLAYER_STATE_IDLE
+                  && id(media_spk_mixer_input).is_stopped() && id(announcement_spk_mixer_input).is_stopped()
+                  && id(media_spk_resampling_input).is_stopped() && id(announcement_spk_resampling_input).is_stopped();
+              const bool faulty = id(microphone_01).is_failed() || id(speaker_output).is_failed()
+                  || id(shs_tone_input).is_failed() || id(mixer_speaker_id).is_failed();
+              return id(shs_audio_probe).advance(allowed, faulty);
+          timeout: 4s
+      - lambda: |-
+          const auto result = id(shs_audio_probe).close();
+          if (result == shs_acoustic::Probe::PASS) {
+            ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"microphone\",\"status\":\"pass\",\"detail\":\"Two distinct frequencies detected above background in order\"}");
+            ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"speaker\",\"status\":\"pass\",\"detail\":\"1050 Hz and 1700 Hz playback confirmed by microphone\"}");
+          } else if (result == shs_acoustic::Probe::SKIP) {
+            ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"microphone\",\"status\":\"skip\",\"detail\":\"Audio muted, disabled or in use. Retry when idle\"}");
+            ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"speaker\",\"status\":\"skip\",\"detail\":\"Acoustic check unavailable while muted or busy\"}");
+          } else {
+            id(shs_test_failed) = true;
+            ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"microphone\",\"status\":\"fail\",\"detail\":\"Tone pair not confirmed. Retry in a quiet room\"}");
+            ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"speaker\",\"status\":\"fail\",\"detail\":\"Speaker and microphone path unconfirmed. Fault not isolated\"}");
+          }
+          ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"front_leds\",\"status\":\"skip\",\"detail\":\"Manual check - verify Front Light separately\"}");

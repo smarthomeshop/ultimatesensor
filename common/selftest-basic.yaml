@@ -1,0 +1,9 @@
+substitutions:
+  shs_pm_label: ""
+
+script:
+  - id: shs_check_variant
+    mode: single
+    then:
+      - lambda: |-
+          ESP_LOGI("shs_test", "SHS_TEST/1 {\"type\":\"test\",\"id\":\"firmware\",\"status\":\"pass\",\"detail\":\"UltimateSensor firmware running\"}");

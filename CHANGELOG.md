@@ -8,6 +8,15 @@ This changelog starts on 2026-05-06. Earlier firmware versions existed before th
 
 - Add customer-facing firmware notes here before merging a PR.
 
+## [UltimateSensor V2 1.27] - 2027-01-01
+
+- Run the hardware self-test from a compatible USB installer after flashing or on request. Normal reboots and over-the-air updates do not start a self-test.
+- Check the speaker and microphone together with two short tones. If audio is muted, disabled or busy, retry when the audio path is available.
+- On Complete models, see SPS30 detection and the first fresh particle reading while verification continues. The check can finish as soon as the sensor has started and enough valid samples are available.
+- Leave the front light check to the user. For the PIR check, let the sensor settle and then move in front of it.
+
+Choose the V2 profile that matches your network connection, radar module, Basic or Complete hardware and local or Cloud setup. USB installation can erase saved settings. Use a compatible installer to request the test, even if the device already runs 1.27.
+
 ## [UltimateSensor V2 1.26] - 2026-12-29
 
 - Set automatic self-calibration (ASC), its target and the manual calibration reference separately in Home Assistant. The sensor reports its ASC status and the result of a manual request. Settings survive a reboot.

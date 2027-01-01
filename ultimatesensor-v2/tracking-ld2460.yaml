@@ -3,6 +3,9 @@
 # Keep the LD2412 installed; PIR and LD2412 remain reliable presence fallbacks.
 
 substitutions:
+  shs_tracking_test_id: "ld2460"
+  shs_tracking_label: "LD2460 tracking radar"
+  shs_tracking_sensor_id: tracking_target_count
   ld2460_tx_pin: GPIO6
   ld2460_rx_pin: GPIO5
   # UltimateSensor V2 is wall-mounted. Query the stored mode after every boot

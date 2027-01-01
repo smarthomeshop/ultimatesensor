@@ -1,6 +1,7 @@
 # UltimateSensor V2 WiFi Complete LD2460 Cloud Configuration
 
 substitutions:
+  shs_test_profile: "ultimatesensor-v2-wifi-complete-ld2460-cloud"
   sps30_time_id: sntp_cloud_time
   device_name: ultimatesensor-v2
   friendly_name: "UltimateSensor V2"
@@ -28,6 +29,7 @@ substitutions:
 
 packages:
   base: !include base.yaml
+  selftest_variant: !include ../common/selftest-complete.yaml
   tracking: !include tracking-ld2460.yaml
   net: !include wifi.yaml
   voice: !include cloud-voice.yaml

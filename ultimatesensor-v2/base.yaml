@@ -2,7 +2,7 @@
 # Shared ESP32-S3 hardware, sensors, radar, PIR, and audio stack for all V2 variants.
 
 substitutions:
-  ultimatesensor_software_version: "1.26"
+  ultimatesensor_software_version: "1.27"
   co2_calibration_default_ppm: "420"
   log_level: "INFO"
   # Self-heating compensation, subtracted inside the SCD41 itself (the sensor
@@ -24,6 +24,8 @@ substitutions:
 
 packages:
   calibration: !include ../common/ultimate-co2.yaml
+  selftest: !include ../common/selftest.yaml
+  selftest_board: !include selftest-board.yaml
 
 esphome:
   name: ${device_name}
@@ -231,6 +233,10 @@ speaker:
     source_speakers:
       - id: announcement_spk_mixer_input
       - id: media_spk_mixer_input
+      # Independent source, allocated only during an explicit acoustic test.
+      - id: shs_tone_input
+        buffer_duration: 60ms
+        timeout: 500ms
   - platform: resampler
     id: media_spk_resampling_input
     output_speaker: media_spk_mixer_input
@@ -353,6 +359,9 @@ sensor:
 
   - platform: bh1750
     id: illuminance
+    on_value:
+      - lambda: |-
+          if (id(shs_run_selftest).is_running()) id(shs_test_lux_seen) = std::isfinite(x) && x >= 0;
     name: "BH1750 Illuminance"
     web_server:
       sorting_group_id: sorting_group_air_quality

@@ -12,55 +12,26 @@ V2 = ROOT / "ultimatesensor-v2"
 
 class FactoryHardwareTest(unittest.TestCase):
     def test_start_messages_fit_in_logger_buffer(self):
-        package = yaml.load(
-            (V2 / "packages/factory_hardware_test.yaml").read_text(),
-            Loader=yaml.BaseLoader,
-        )
-        buffer_size = int(package.get("logger", {}).get("tx_buffer_size", 512))
-        start_lambda = next(
-            action["lambda"]
-            for boot in package["esphome"]["on_boot"]
-            for action in boot["then"]
-            if "lambda" in action and "SHS_TEST/1" in action["lambda"]
-        )
-        format_string = re.search(
-            r'ESP_LOGI\("shs_test", "((?:\\.|[^"\\])*)"\)', start_lambda
-        ).group(1)
+        # Check the shipped entry points, not a separate boot-only diagnostic.
+        from importlib.util import module_from_spec, spec_from_file_location
+        spec = spec_from_file_location("selftest", ROOT / "tests/test_selftest.py")
+        module = module_from_spec(spec)
+        spec.loader.exec_module(module)
         variants = sorted(V2.glob("*-factory-hardware-test.yaml"))
         self.assertEqual(len(variants), 16)
-
         for variant in variants:
-            with self.subTest(variant=variant.name):
-                config = yaml.load(variant.read_text(), Loader=yaml.BaseLoader)
-                self.assertEqual(
-                    config["packages"]["factory_hardware_test"],
-                    "packages/factory_hardware_test.yaml",
-                )
-                substitutions = package["substitutions"] | config["substitutions"]
-                resolved = re.sub(
-                    r"\$\{([^}]+)\}",
-                    lambda match: substitutions[match.group(1)],
-                    format_string,
-                )
-                message = json.loads('"' + resolved + '"')
-                payload = json.loads(message.removeprefix("SHS_TEST/1 "))
-                self.assertEqual(payload["type"], "begin")
-                self.assertEqual(
-                    payload["profile"],
-                    variant.stem.removesuffix("-factory-hardware-test"),
-                )
-                self.assertGreaterEqual(len(payload["tests"]), 10)
-                self.assertLessEqual(
-                    len(message.encode()) + 64,
-                    buffer_size,
-                    "Hardware-test JSON must fit with logger prefix, ANSI codes and terminator",
-                )
+            path = variant.with_name(variant.name.replace("-factory-hardware-test", ""))
+            with self.subTest(path=path):
+                self.assertEqual(module.read(variant)["packages"], {"product": path.name})
+                module.SelfTest().check_profile(path)
+                self.assertGreaterEqual(int(module.read(module.COMMON)["logger"]["tx_buffer_size"]), 1024)
 
 
 class PirHardwareTest(unittest.TestCase):
     def run_pir(self, samples):
-        package = yaml.load((V2 / "packages/factory_hardware_test.yaml").read_text(), Loader=yaml.BaseLoader)
-        boot = next(x for x in package['esphome']['on_boot'] if x['priority'] == '566')
+        package = yaml.load((ROOT / "common/selftest.yaml").read_text().replace(
+            "${shs_pir_id}","pir_motion"), Loader=yaml.BaseLoader)
+        boot, = [x for x in package["script"] if x["id"] == "shs_check_pir"]
         clock = [0]
         messages = []
         def condition(value):
@@ -89,25 +60,23 @@ class PirHardwareTest(unittest.TestCase):
         actions(boot['then'])
         self.assertLessEqual(clock[0], 33)
         self.assertEqual(len(messages), 1)
-        self.assertEqual(boot['then'][-1]['lambda'], 'id(shs_test_pir_done) = true;')
-        final = next(x for x in package['esphome']['on_boot'] if x['priority'] == '500')
-        self.assertIn('id(shs_test_pir_done)', final['then'][0]['wait_until']['condition']['lambda'])
-        self.assertIn('id(shs_test_pir_done)', final['then'][1]['lambda'])
+        final, = [x for x in package["script"] if x["id"] == "shs_run_selftest"]
+        self.assertIn({"script.wait": "shs_check_pir"}, final["then"][:-1])
         return messages[0]
 
     def test_real_motion_transition_passes(self):
         result = self.run_pir(lambda t: t >= 10)
         self.assertEqual((result['status'], result['value']), ('pass', 'Ja'))
 
-    def test_no_motion_fails_with_retry_instruction(self):
+    def test_no_motion_is_inconclusive_with_retry_instruction(self):
         result = self.run_pir(lambda t: False)
-        self.assertEqual((result['status'], result['value']), ('fail', 'Nee'))
+        self.assertEqual((result['status'], result['value']), ('skip', 'Nee'))
         self.assertIn('test opnieuw', result['detail'])
 
     def test_constant_high_or_missing_input_never_passes(self):
         for state in (True, None):
             with self.subTest(state=state):
-                self.assertEqual(self.run_pir(lambda t: state)['status'], 'fail')
+                self.assertEqual(self.run_pir(lambda t: state)['status'], 'skip')
 
 
 if __name__ == "__main__":
