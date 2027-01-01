@@ -1,6 +1,6 @@
 {
   "name": "UltimateSensor V2 WiFi Complete LD2460",
-  "version": "1.26",
+  "version": "1.27",
   "home_assistant_domain": "esphome",
   "new_install_prompt_erase": false,
   "builds": [
@@ -8,7 +8,7 @@
       "chipFamily": "ESP32-S3",
       "ota": {
         "path": "ultimatesensor-v2-wifi-complete-ld2460/ultimatesensor-v2-esp32s3.ota.bin",
-        "md5": "e7842df00298200d9bc832e92f0a8493"
+        "md5": "edd064690f4f7f5f7a1e801733bb9bb5"
       },
       "parts": [
         {
